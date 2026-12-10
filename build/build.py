@@ -5,7 +5,7 @@ import os, json, html
 from content import APPS, S, VOWS, NEWS, MONTHS, DAY, STORES
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = '23'                      # رقم كاش الملفات (?v=)
+V = '24'                      # رقم كاش الملفات (?v=)
 SITE = 'https://wamdarc.com'
 LASTMOD = '2026-12-10'
 A = {a['id']: a for a in APPS}
@@ -112,7 +112,13 @@ def footer():
     <div>{t('foot_apps', 'b')}{apps}</div>
     <div>{t('foot_co', 'b')}<a href="/#about" data-i18n="nav_about">{ar('nav_about')}</a><a href="/identity/" data-i18n="nav_id">{ar('nav_id')}</a><a href="/updates/" data-i18n="nav_news">{ar('nav_news')}</a><a href="/help/" data-i18n="nav_help">{ar('nav_help')}</a><a href="/#contact" data-i18n="nav_contact">{ar('nav_contact')}</a><a href="/privacy/" data-i18n="privacy">{ar('privacy')}</a></div>
   </div>
-  <div class="wrap legal"><span>© <span id="yr">2026</span> WAMD ARC · {t('made_in')}</span><a class="ltr" href="mailto:contact@wamdarc.com">contact@wamdarc.com</a></div>
+  <div class="wrap legal"><span>© <span id="yr">2026</span> WAMD ARC · {t('made_in')}</span>
+    <div class="soc">
+      <a href="https://instagram.com/wamdarc" target="_blank" rel="noopener" aria-label="Instagram @wamdarc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="17.4" cy="6.6" r="1.25"/></svg></a>
+      <a href="https://www.tiktok.com/@wamdarc" target="_blank" rel="noopener" aria-label="TikTok @wamdarc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 3c.3 2.3 1.7 3.9 4 4.1v3.1c-1.5.1-2.8-.4-4-1.2v6.1c0 3.6-2.6 5.9-5.7 5.9-3.2 0-5.6-2.5-5.6-5.6 0-3.4 2.9-6 6.5-5.5v3.2c-1.6-.4-3.3.6-3.3 2.3 0 1.4 1.1 2.5 2.5 2.5 1.5 0 2.6-1 2.6-3V3z"/></svg></a>
+      <a href="https://x.com/wamdarc" target="_blank" rel="noopener" aria-label="X @wamdarc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.3l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg></a>
+    </div>
+    <a class="ltr" href="mailto:contact@wamdarc.com">contact@wamdarc.com</a></div>
 </footer>
 <script src="/assets/i18n.js?v={V}"></script>
 <script src="/assets/site.js?v={V}"></script>
