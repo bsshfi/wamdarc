@@ -118,17 +118,17 @@
   function showPub() {
     var p = pubData; if (!p) return;
     var lab = $('#liveLabel');
-    if (lab && p.devices >= 1) {
-      // إذا فيه متصلين الآن نعرضهم، وإلا نعرض من استخدمها آخر ٣٠ يوم (صفر وحده ما يعطي صورة صحيحة)
-      var on = p.online > 0, d = T[lang];
-      $('#liveOn').textContent = nf(on ? p.online : (p.active30 || p.devices));
-      $('#liveL').textContent = on ? d.live_l : d.live_l30;
-      $('#liveD').textContent = on ? d.live_d : d.live_d30;
-      $('#liveTot').textContent = fill(d.live_tot, p.devices);
+    if (lab && p.opens >= 1) {
+      // الرقم الكبير: كم مرة انفتحت التطبيقات (رقم حقيقي من العدّاد)، والختم: المتصلين الآن إذا فيه أحد
+      var d = T[lang];
+      $('#liveOn').textContent = nf(p.opens || 0);
+      $('#liveL').textContent = d.live_l;
+      $('#liveD').textContent = d.live_d;
+      $('#liveTot').textContent = p.online > 0 ? fill(d.live_on, p.online) : '';
       var dt = new Date(p.at); $('#liveAt').textContent = ('0' + dt.getHours()).slice(-2) + ':' + ('0' + dt.getMinutes()).slice(-2);
       lab.hidden = false;
     }
-    $$('.anum').forEach(function (el) { var a = p.apps[el.dataset.app]; if (a && a.devices >= 10) { el.textContent = fill(T[lang].live_app, a.devices); el.hidden = false; } });
+    $$('.anum').forEach(function (el) { var a = p.apps[el.dataset.app]; if (a && a.opens >= 20) { el.textContent = fill(T[lang].live_app, a.opens); el.hidden = false; } });
   }
   window.__pub = showPub;
   if ($('#liveLabel') || $('.anum')) {
