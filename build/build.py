@@ -5,7 +5,7 @@ import os, json, html
 from content import APPS, S, VOWS, NEWS, MONTHS, DAY, STORES
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = '21'                      # رقم كاش الملفات (?v=)
+V = '22'                      # رقم كاش الملفات (?v=)
 SITE = 'https://wamdarc.com'
 LASTMOD = '2026-12-10'
 A = {a['id']: a for a in APPS}
