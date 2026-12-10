@@ -303,6 +303,8 @@ VOWS = [
 MONTHS = [('يناير', 'January'), ('فبراير', 'February'), ('مارس', 'March'), ('أبريل', 'April'), ('مايو', 'May'), ('يونيو', 'June'),
           ('يوليو', 'July'), ('أغسطس', 'August'), ('سبتمبر', 'September'), ('أكتوبر', 'October'), ('نوفمبر', 'November'), ('ديسمبر', 'December')]
 NEWS = [
+  ('all', '', (2026, 12), [('موقع جديد بالكامل: يومك مع تطبيقاتنا، ومركز مساعدة لكل تطبيق، ورسائلكم توصلنا مباشرة', 'A brand-new website: your day with our apps, a help center for every app, and your messages reach us directly'),
+                           ('تطبيقات أثبت: نعرف عن أي خلل برمجي ونصلحه بسرعة، بدون أي بيانات منكم', 'Steadier apps: we learn about coding errors and fix them fast, with none of your data')]),
   ('all', '', (2026, 11), [('شريط سفلي موحّد في كل التطبيقات، أنزل وأوضح، والخيار المختار بلون التطبيق', "One bottom bar across all apps, lower and clearer, with the selected tab in the app's color"),
                            ('أسماء جديدة على الشاشة الرئيسية بصيغة «سهم | SAHM»', 'New home-screen names in the “سهم | SAHM” style'),
                            ('إعدادات موحّدة: حول التطبيق، المشاركة، التواصل، الخصوصية، والبحث عن تحديث', 'Unified settings: about, share, contact, privacy and check for updates'),
@@ -414,3 +416,58 @@ S.update({
   'id_a3': ('لا. سفينة نوح بالإنجليزي «ark» بحرف K، أما «arc» بحرف C فتعني القوس والمسار.', 'No. Noah’s ark is spelled with a K; “arc” with a C means a curve and a path.'),
 })
 S.update({'id_more': ('قصة اسمنا وهويتنا', 'The story of our name and identity')})
+
+# ---------- تصميم ديسمبر ٢٠٢٦: يومك، المساعدة، المتاجر، الأرقام الحيّة، التواصل المباشر ----------
+# روابط المتاجر: ضع الرابط هنا أول ما ينشر التطبيق، ويظهر زره تلقائيًا (بدون رابط = «قريبًا»)
+STORES = {
+  'siraj': {'play': '', 'ios': ''},
+  'nabd':  {'play': '', 'ios': ''},
+}
+# يوم مع ومض آرك: (التطبيق، الوقت، الصورة، النص)
+DAY = [
+  ('falaq', ('٤:٥٢ ص', '4:52 am'), 'prayer', ('الفجر', 'Fajr'), ('الأذان في وقته، والقبلة، ومنازل القمر الليلة.', "The adhan on time, the qibla, and tonight's lunar mansion.")),
+  ('nabd',  ('١:٣٠ م', '1:30 pm'), 'home',   ('بعد المدرسة', 'After school'), ('«وصلت البيت؟» برسالة صوت أو رسمة، للعائلة بس.', '“Home yet?” as a voice note or a drawing, for family only.')),
+  ('sahm',  ('٤:١٠ م', '4:10 pm'), 'main',   ('كشتة العصر', 'An afternoon trip'), ('سهم واحد يرجّعك للمخيم والسيارة، حتى بدون شبكة.', 'One arrow back to your camp and your car, even with no signal.')),
+  ('harf',  ('٨:٠٠ م', '8:00 pm'), 'home',   ('جَمعة العائلة', 'Family night'), ('إنسان حيوان نبات جماد، وكل واحد من جواله.', 'The classic letters game, each person on their own phone.')),
+  ('siraj', ('٨:٣٠ م', '8:30 pm'), 'home',   ('قبل النوم', 'Bedtime'), ('قصة الليلة، وبطلها طفلك باسمه.', "Tonight's story, starring your child by name.")),
+  ('khuta', ('١٠:٠٠ م', '10:00 pm'), 'map',  ('بعد ما ينامون', 'Once they sleep'), ('ترجع لصور سفرتكم، وتخطط للي بعدها.', 'Look back at your last trip and plan the next one.')),
+]
+S.update({
+  'nav_day': ('يومك معنا', 'Your day'), 'nav_help': ('المساعدة', 'Help'),
+  'h1': ('ومضة صغيرة<br>في كل وقت من يومك', 'A small flash<br>in every part of your day'),
+  'lead': ('ستة تطبيقات عربية للصلاة والبر والسفر والقصص واللعب العائلي. تفتحها من جوالك مباشرة، بلا حساب ولا إعلانات.',
+           'Six Arabic apps for prayer, the desert, travel, bedtime stories and family games. Open them straight from your phone, with no account and no ads.'),
+  'cta_apps': ('اكتشف التطبيقات', 'Explore the apps'), 'cta_day': ('شوف يومك معنا', 'See your day with us'),
+  'store': ('مجانية بالكامل. أضفها لشاشتك من المتصفح، أو حمّلها من المتجر.', 'Completely free. Add them to your home screen from the browser, or get them from the store.'),
+  'live_l': ('الآن', 'Right now'), 'live_d': ('جهاز يستخدم تطبيقاتنا', 'devices using our apps'),
+  'live_tot': ('{n} جهاز جرّبها', 'tried on {n} devices'),
+  'live_app': ('{n} جهاز', '{n} devices'),
+  'day_h2': ('يومك مع ومض آرك', 'Your day with WAMD ARC'),
+  'day_sub': ('لكل تطبيق وقته في يومك، وأغلبها يشتغل بدون إنترنت.', 'Each app has its moment in your day, and most of them work offline.'),
+  'ink_h2': ('بلا حسابات. بلا إعلانات. بلا تتبّع.', 'No accounts. No ads. No tracking.'),
+  'ink_p': ('بياناتك تبقى في جوالك، وهذا وعدنا في كل تطبيق.', 'Your data stays on your phone. That is our promise in every app.'),
+  'st_play': ('Google Play', 'Google Play'), 'st_ios': ('App Store', 'App Store'), 'st_web': ('افتح في المتصفح', 'Open in browser'),
+  'st_soon': ('قريبًا', 'Soon'), 'st_get': ('حمّله من', 'Get it on'), 'st_dl': ('حمّله من', 'Download on the'),
+  'help_h2': ('عندك سؤال؟ جوابه هنا.', 'Got a question? The answer is here.'),
+  'help_sub': ('مركز مساعدة لكل تطبيق. وإذا ما لقيت جوابك، رسالتك توصلنا مباشرة.', "A help center for every app. If you can't find your answer, your message reaches us directly."),
+  'help_go': ('افتح مركز المساعدة', 'Open the help center'),
+  'title_help': ('المساعدة | ومض آرك', 'Help | WAMD ARC'),
+  'desc_help': ('إجابات لأسئلتك عن تطبيقات ومض آرك: التثبيت، البيانات، التنبيهات، وكل تطبيق على حدة.', 'Answers about WAMD ARC apps: installing, your data, alerts, and each app on its own.'),
+  'help_h1': ('كيف نقدر نساعدك؟', 'How can we help?'),
+  'help_lead': ('ابحث في الأسئلة، أو اختر التطبيق.', 'Search the questions, or pick an app.'),
+  'help_ph': ('اكتب سؤالك… مثل: التنبيهات لا تصل', 'Type your question… e.g. alerts not arriving'),
+  'help_gen': ('عام', 'General'), 'help_inst': ('التثبيت', 'Installing'),
+  'help_none': ('ما لقينا شي يطابق بحثك. اكتب لنا وبنرد عليك.', "Nothing matched your search. Write to us and we'll reply."),
+  'help_ask_h': ('ما لقيت جوابك؟', "Didn't find your answer?"), 'help_ask_p': ('اكتب لنا، ورسالتك توصلنا مباشرة.', 'Write to us and your message reaches us directly.'),
+  'help_ask_b': ('راسلنا', 'Message us'),
+  'w_tt': ('تيك توك', 'TikTok'),
+  'f_note': ('رسالتك توصلنا مباشرة، ونرد على بريدك.', 'Your message reaches us directly, and we reply by email.'),
+  'f_ok': ('وصلتنا رسالتك. شكرًا لك، وبنرد عليك قريب.', "We got your message. Thank you, we'll reply soon."),
+  'f_fail': ('ما قدرنا نرسل الرسالة الحين. جرّب مرة ثانية أو راسلنا على contact@wamdarc.com', "We couldn't send it right now. Try again or email contact@wamdarc.com"),
+  'f_rate': ('أرسلت رسائل كثيرة خلال وقت قصير. جرّب بعد ساعة.', 'Too many messages in a short time. Try again in an hour.'),
+  'f_sending': ('يُرسل…', 'Sending…'),
+  't_bug': ('مشكلة في تطبيق', 'A problem in an app'), 't_help': ('سؤال', 'A question'),
+  'err_form': ('أكمل الحقول المطلوبة: الاسم، والبريد، ورسالة من ١٠ أحرف على الأقل.', 'Fill in the required fields: name, email, and a message of at least 10 characters.'),
+  'g4a': ('سراج ونبض في طريقهم لـ Google Play، وبعدها App Store بإذن الله. وإلى ذلك الوقت أضف أي تطبيق لشاشتك الرئيسية من المتصفح في ثلاث خطوات، ويعمل مثل أي تطبيق.',
+          'Siraj and Nabd are on their way to Google Play, then the App Store. Until then, add any app to your home screen from the browser in three steps. It works like any app.'),
+})

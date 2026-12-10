@@ -2,12 +2,12 @@
 """يبني صفحات wamdarc.com من build/content.py
 python3 build/build.py   ← يكتب index.html وصفحات التطبيقات و privacy و updates و thanks و 404 و sitemap و assets/i18n.js"""
 import os, json, html
-from content import APPS, S, VOWS, NEWS, MONTHS
+from content import APPS, S, VOWS, NEWS, MONTHS, DAY, STORES
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = '14'                      # رقم كاش الملفات (?v=)
+V = '20'                      # رقم كاش الملفات (?v=)
 SITE = 'https://wamdarc.com'
-LASTMOD = '2026-11-24'
+LASTMOD = '2026-12-10'
 A = {a['id']: a for a in APPS}
 
 # ---------- النصوص ----------
@@ -26,6 +26,7 @@ for a in APPS:
     for n, (q1, a1, q2, a2) in enumerate(a['faq']): reg(f'{i}_q{n}', q1, q2); reg(f'{i}_a{n}', a1, a2)
     reg(f'title_{i}', f"{a['ar']} | {a['en']} — {a['tag'][0]} | ومض آرك", f"{a['name_en']} | {a['en']} — {a['tag'][1]} | WAMD ARC")
 for n, (m1, m2) in enumerate(MONTHS, 1): reg(f'm{n}', m1, m2)
+for app, tm, _, ttl, d in DAY: reg(f'day_{app}_t', *tm); reg(f'day_{app}_h', *ttl); reg(f'day_{app}_d', *d)
 for n, (_, _, _, items) in enumerate(NEWS):
     for j, (x, y) in enumerate(items): reg(f'n{n}_{j}', x, y)
 
@@ -58,8 +59,8 @@ def head(path, title_k, desc_k, og='og-image', ld=None, extra=''):
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{esc(ar(title_k))}</title>
 <meta name="description" content="{esc(ar(desc_k))}">
-<meta name="theme-color" content="#F6F5FC" id="tc">
-<script>(function(){{var d=document.documentElement,m='day',l='ar';try{{m=localStorage.getItem('wa-theme')==='night'?'night':'day';l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('lang')||'ar'}}catch(e){{}}d.dataset.d=m;if(m==='night')document.getElementById('tc').content='#17104A';if(l==='en'){{d.lang='en';d.dir='ltr'}}}})();</script>
+<meta name="theme-color" content="#F7F3EA" id="tc">
+<script>(function(){{var d=document.documentElement,m='day',l='ar';try{{m=localStorage.getItem('wa-theme')==='night'?'night':'day';l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('lang')||'ar'}}catch(e){{}}d.dataset.d=m;if(m==='night')document.getElementById('tc').content='#16131D';if(l==='en'){{d.lang='en';d.dir='ltr'}}}})();</script>
 <link rel="canonical" href="{url}">
 <link rel="alternate" hreflang="ar" href="{url}"><link rel="alternate" hreflang="en" href="{url}?lang=en"><link rel="alternate" hreflang="x-default" href="{url}">
 <link rel="icon" href="/assets/favicon.svg?v={V}" type="image/svg+xml">
@@ -70,7 +71,7 @@ def head(path, title_k, desc_k, og='og-image', ld=None, extra=''):
 <meta property="og:locale" content="ar_SA"><meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@wamdarc">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css?v={V}">
 {ldj}{extra}</head>
 <body>
@@ -79,8 +80,8 @@ def head(path, title_k, desc_k, og='og-image', ld=None, extra=''):
 
 def nav(home=False):
     h = '' if home else '/'
-    links = [('apps', 'nav_apps'), ('promise', 'nav_promise'), ('install', 'nav_install'), ('about', 'nav_about'), ('contact', 'nav_contact')]
-    lis = ''.join(f'<li><a href="{h}#{x}" data-i18n="{k}">{ar(k)}</a></li>' for x, k in links) + f'<li><a href="/identity/" data-i18n="nav_id">{ar("nav_id")}</a></li><li><a href="/updates/" data-i18n="nav_news">{ar("nav_news")}</a></li>'
+    links = [(h + '#apps', 'nav_apps'), (h + '#day', 'nav_day'), ('/updates/', 'nav_news'), ('/help/', 'nav_help'), ('/identity/', 'nav_id'), (h + '#contact', 'nav_contact')]
+    lis = ''.join(f'<li><a href="{x}" data-i18n="{k}">{ar(k)}</a></li>' for x, k in links)
     return f'''<header class="nav" id="nav">
   <div class="wrap">
     <a class="brand" href="/" aria-label="ومض آرك WAMD ARC">
@@ -109,7 +110,7 @@ def footer():
       {t('foot_tag', 'p')}
     </div>
     <div>{t('foot_apps', 'b')}{apps}</div>
-    <div>{t('foot_co', 'b')}<a href="/#about" data-i18n="nav_about">{ar('nav_about')}</a><a href="/identity/" data-i18n="nav_id">{ar('nav_id')}</a><a href="/updates/" data-i18n="nav_news">{ar('nav_news')}</a><a href="/#contact" data-i18n="nav_contact">{ar('nav_contact')}</a><a href="/privacy/" data-i18n="privacy">{ar('privacy')}</a></div>
+    <div>{t('foot_co', 'b')}<a href="/#about" data-i18n="nav_about">{ar('nav_about')}</a><a href="/identity/" data-i18n="nav_id">{ar('nav_id')}</a><a href="/updates/" data-i18n="nav_news">{ar('nav_news')}</a><a href="/help/" data-i18n="nav_help">{ar('nav_help')}</a><a href="/#contact" data-i18n="nav_contact">{ar('nav_contact')}</a><a href="/privacy/" data-i18n="privacy">{ar('privacy')}</a></div>
   </div>
   <div class="wrap legal"><span>© <span id="yr">2026</span> WAMD ARC · {t('made_in')}</span><a class="ltr" href="mailto:contact@wamdarc.com">contact@wamdarc.com</a></div>
 </footer>
@@ -126,51 +127,87 @@ def tags(a):
 def faq_list(items):
     return ''.join(f'<details><summary>{t(q)}{CHEV}</summary>{t(a_, "p")}</details>' for q, a_ in items)
 
+# ---------- أزرار المتاجر ----------
+I_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8v16.4a.8.8 0 0 0 1.2.7l13.4-8.2a.8.8 0 0 0 0-1.4L7.2 3.1A.8.8 0 0 0 6 3.8z"/></svg>'
+I_IOS = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/></svg>'
+I_WEB = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17"/></svg>'
+def stores(a, web=True):
+    i, st = a['id'], STORES.get(a['id'])
+    out = f'<a class="sb web" href="https://{i}.wamdarc.com/">{I_WEB}<span data-i18n="st_web">{ar("st_web")}</span></a>' if web else ''
+    if st is not None:
+        for k, ic, lab in (('play', I_PLAY, 'st_get'), ('ios', I_IOS, 'st_dl')):
+            name = t('st_' + k, 'b')
+            if st.get(k): out += f'<a class="sb" href="{st[k]}" rel="noopener">{ic}<span>{t(lab, "small")}{name}</span></a>'
+            else: out += f'<span class="sb soon" aria-disabled="true">{ic}<span>{t("st_soon", "small")}{name}</span></span>'
+    return f'<div class="stores">{out}</div>'
+
+def phone_img(i, shot, cls='', eager=False, alt=''):
+    return f'<figure class="ph {cls}"><img src="/assets/{i}/{shot}.webp" alt="{esc(alt)}" width="600" height="1298" loading="{"eager" if eager else "lazy"}" decoding="async"></figure>'
+
 # ---------- الرئيسية ----------
 def home():
-    stops = ''.join(f'<a class="stop" href="#app-{a["id"]}" style="--c:{a["color"]}"><img src="/assets/{a["id"]}/icon.webp" alt="" width="72" height="72"><span data-i18n="{a["id"]}_nm">{a["ar"]}</span></a>' for a in APPS)
+    chips = ''.join(f'<a class="chip" href="/{a["id"]}/" style="--c:{a["color"]}">{icon(a, 40)}<span data-i18n="{a["id"]}_nm">{a["ar"]}</span></a>' for a in APPS)
     apps = ''
     for a in APPS:
         i = a['id']
         badge = f' <em data-i18n="new">{ar("new")}</em>' if a.get('new') else ''
-        apps += f'''
+        apps += f"""
         <article class="app" id="app-{i}" style="--c:{a['color']}">
-          <a class="ai" href="/{i}/" tabindex="-1" aria-hidden="true">{icon(a)}</a>
-          <div class="meta">
-            <h3><a href="/{i}/">{nm(a)}</a>{badge}</h3>
-            {t(i + '_short', 'p')}
-            {tags(a)}
+          <div class="app-txt">
+            <div class="app-id">{icon(a, 64, 'aic')}<div><h3><a href="/{i}/">{nm(a)}</a>{badge}</h3>{t(i + '_tag', 'p', 'atag2')}</div></div>
+            {t(i + '_short', 'p', 'ashort')}
+            <p class="anum" data-app="{i}" hidden></p>
+            {stores(a)}
+            <a class="more" href="/{i}/"><span data-i18n="details">{ar('details')}</span></a>
           </div>
-          <div class="acts"><a class="btn sm primary" href="https://{i}.wamdarc.com/" data-i18n="open">{ar('open')}</a><a class="more" href="/{i}/" data-i18n="details">{ar('details')}</a></div>
-        </article>'''
+          <a class="app-shot" href="/{i}/" tabindex="-1" aria-hidden="true"><img src="/assets/{i}/{a['shots'][0][0]}.webp" alt="" width="600" height="1298" loading="lazy" decoding="async"></a>
+        </article>"""
+    A_ = {a['id']: a for a in APPS}
+    day = ''
+    for app, tm, shot, _t, _d in DAY:
+        a = A_[app]
+        day += f"""
+        <li class="slot" style="--c:{a['color']}">
+          {t(f'day_{app}_t', 'time', 'mono')}
+          <div class="slot-txt">{t(f'day_{app}_h', 'small')}<a href="/{app}/" class="slot-app">{icon(a, 34)}{nm(a, 'b')}</a>{t(f'day_{app}_d', 'p')}</div>
+          <div class="slot-ph"><img src="/assets/{app}/{shot}.webp" alt="" width="600" height="1298" loading="lazy" decoding="async"></div>
+        </li>"""
     vows = ''.join(f'<li><svg viewBox="0 0 24 24" aria-hidden="true">{p}</svg>{t(k + "t", "b")}{t(k + "d")}</li>' for k, p in VOWS)
     steps = lambda os_: ''.join(f'<li>{t(f"{os_}{n}t", "b", raw=True)}{t(f"{os_}{n}d")}</li>' for n in (1, 2, 3))
     gfaq = faq_list([(f'g{n}q', f'g{n}a') for n in range(6)])
-    opts = ''.join(f'<option value="{a["name_en"]}" data-i18n="{a["id"]}_nm">{a["ar"]}</option>' for a in APPS)
+    opts = ''.join(f'<option value="{a["id"]}" data-i18n="{a["id"]}_nm">{a["ar"]}</option>' for a in APPS)
     ld = {"@context": "https://schema.org", "@type": "Organization", "name": "WAMD ARC", "alternateName": "ومض آرك", "url": SITE + '/',
           "logo": SITE + '/assets/icon-512.png', "email": "contact@wamdarc.com",
-          "sameAs": ["https://x.com/wamdarc", "https://instagram.com/wamdarc", "https://www.tiktok.com/@wamd.arc"]}
-    body = f'''{nav(True)}
+          "sameAs": ["https://x.com/wamdarc", "https://instagram.com/wamdarc", "https://www.tiktok.com/@wamdarc"]}
+    body = f"""{nav(True)}
 <main id="main">
   <section class="hero" id="top">
-    <div class="sky" aria-hidden="true"></div>
+    <div class="win" aria-hidden="true"></div>
     <div class="wrap hero-in">
       <div class="hero-txt">
         {t('h1', 'h1', raw=True)}
         {t('lead', 'p', 'lead')}
-        <div class="cta"><a class="btn primary" href="#apps" data-i18n="cta_apps">{ar('cta_apps')}</a><a class="btn ghost" href="#contact" data-i18n="cta_contact">{ar('cta_contact')}</a></div>
-        {t('store', 'p', 'store', raw=True)}
+        <div class="cta"><a class="btn primary" href="#apps" data-i18n="cta_apps">{ar('cta_apps')}</a><a class="btn ghost" href="#day" data-i18n="cta_day">{ar('cta_day')}</a></div>
+        {t('store', 'p', 'store')}
       </div>
-      <div class="orbit" id="orbit">
-        <svg class="arc" viewBox="0 0 1200 560" preserveAspectRatio="none" aria-hidden="true">
-          <defs><linearGradient id="ag" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#6A3DE8"/><stop offset=".55" stop-color="#9B52D8"/><stop offset="1" stop-color="#FF8A2A"/></linearGradient></defs>
-          <path class="halo" d="M40 560 C 190 40, 1010 40, 1160 560"/>
-          <path class="line" id="arcPath" d="M40 560 C 190 40, 1010 40, 1160 560"/>
+      <div class="stage" aria-hidden="true">
+        <svg class="flash" viewBox="0 0 600 600" preserveAspectRatio="none">
+          <defs><linearGradient id="fg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#4B23C8"/><stop offset=".55" stop-color="#9B52D8"/><stop offset="1" stop-color="#FF8A2A"/></linearGradient></defs>
+          <path class="glow" d="M-30 560 C 80 60, 520 60, 630 560"/>
+          <path class="line" d="M-30 560 C 80 60, 520 60, 630 560"/>
         </svg>
-        <i class="spark" id="spark" aria-hidden="true"></i>
-        {stops}
+        <i class="spark"></i>
+        {phone_img('nabd', 'home', 'p2')}
+        {phone_img('falaq', 'prayer', 'p3')}
+        {phone_img('siraj', 'home', 'p1', True)}
+        <div class="label" id="liveLabel" hidden>
+          <div class="lh"><span data-i18n="live_l">{ar('live_l')}</span><span class="mono" id="liveAt"></span></div>
+          <div class="lnum"><b class="mono" id="liveOn">0</b><span data-i18n="live_d">{ar('live_d')}</span></div>
+          <div class="stamp mono" id="liveTot"></div>
+        </div>
       </div>
     </div>
+    <div class="wrap"><nav class="chips" aria-label="{ar('nav_apps')}" data-i18n-aria="nav_apps">{chips}</nav></div>
   </section>
 
   <section class="sec apps" id="apps">
@@ -181,9 +218,17 @@ def home():
     </div>
   </section>
 
-  <section class="sec promise" id="promise">
+  <section class="sec day" id="day">
     <div class="wrap">
-      <div class="head">{t('prom_h2', 'h2')}</div>
+      <div class="head">{t('day_h2', 'h2')}{t('day_sub', 'p')}</div>
+      <ol class="slots">{day}
+      </ol>
+    </div>
+  </section>
+
+  <section class="wrap" id="promise">
+    <div class="ink">
+      {t('ink_h2', 'h2')}{t('ink_p', 'p', 'mint')}
       <ul class="vows">{vows}</ul>
       {t('prom_note', 'p', 'fine', raw=True)}
     </div>
@@ -199,17 +244,17 @@ def home():
     </div>
   </section>
 
+  <section class="sec help-cta">
+    <div class="wrap help-in">
+      <div>{t('help_h2', 'h2')}{t('help_sub', 'p')}<p><a class="btn primary" href="/help/" data-i18n="help_go">{ar('help_go')}</a></p></div>
+      <div class="qa">{gfaq}</div>
+    </div>
+  </section>
+
   <section class="sec about" id="about">
     <div class="wrap about-in">
       <div>{t('about_h2', 'h2')}{t('about_p1', 'p')}{t('about_p2', 'p')}<p class="idlink"><a href="/identity/"><span data-i18n="id_more">{ar('id_more')}</span> <span aria-hidden="true">←</span></a></p></div>
       <aside class="idea">{t('idea_t', 'b')}{t('idea_d')}<a class="btn ghost sm" href="#contact" data-topic="idea" data-i18n="idea_b">{ar('idea_b')}</a></aside>
-    </div>
-  </section>
-
-  <section class="sec faq" id="faq">
-    <div class="wrap faq-in">
-      <div class="head">{t('faq_h2', 'h2')}</div>
-      <div class="qa">{gfaq}</div>
     </div>
   </section>
 
@@ -221,16 +266,20 @@ def home():
           <li>{t('w_mail')}<a class="ltr" href="mailto:contact@wamdarc.com">contact@wamdarc.com</a></li>
           <li>{t('w_x')}<a class="ltr" href="https://x.com/wamdarc" rel="noopener">@wamdarc</a></li>
           <li>{t('w_ig')}<a class="ltr" href="https://instagram.com/wamdarc" rel="noopener">@wamdarc</a></li>
-          <li>{t('w_tt')}<a class="ltr" href="https://www.tiktok.com/@wamd.arc" rel="noopener">@wamd.arc</a></li>
+          <li>{t('w_tt')}<a class="ltr" href="https://www.tiktok.com/@wamdarc" rel="noopener">@wamdarc</a></li>
         </ul>
       </div>
-      <form class="form" id="contactForm" action="https://formsubmit.co/contact@wamdarc.com" method="POST" novalidate>
-        <input type="hidden" name="_subject" id="fSubject" value="{ar('subject')}">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_captcha" value="true">
-        <input type="hidden" name="_next" id="fNext" value="{SITE}/thanks.html">
-        <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <label>{t('f_topic')}<select name="topic" id="fTopic"><option value="General" data-i18n="t_general">{ar('t_general')}</option>{opts}<option value="Idea" data-i18n="t_idea">{ar('t_idea')}</option></select></label>
+      {contact_form(opts)}
+    </div>
+  </section>
+</main>
+"""
+    return head('/', 'title_home', 'desc_home', 'og-image', ld) + body + footer()
+
+def contact_form(opts, app=''):
+    return f"""<form class="form" id="contactForm" data-app="{app}" novalidate>
+        <input type="text" name="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label>{t('f_topic')}<select name="topic" id="fTopic"><option value="general" data-i18n="t_general">{ar('t_general')}</option><option value="help" data-i18n="t_help">{ar('t_help')}</option><option value="bug" data-i18n="t_bug">{ar('t_bug')}</option>{opts}<option value="idea" data-i18n="t_idea">{ar('t_idea')}</option></select></label>
         <div class="two">
           <label>{t('f_name')}<input type="text" name="name" required maxlength="80" autocomplete="name" data-ph="ph_name" placeholder="{ar('ph_name')}"></label>
           <label>{t('f_email')}<input type="email" name="email" dir="ltr" required maxlength="120" autocomplete="email" data-ph="ph_email" placeholder="{ar('ph_email')}"></label>
@@ -238,14 +287,38 @@ def home():
         <label>{t('f_msg')}<textarea name="message" rows="5" required minlength="10" maxlength="3000" data-ph="ph_msg" placeholder="{ar('ph_msg')}"></textarea></label>
         <label class="q"><span id="qText"></span><input type="text" id="qAns" inputmode="numeric" autocomplete="off" required data-ph="ph_q" placeholder="{ar('ph_q')}"></label>
         <p class="err" id="fErr" role="alert"></p>
+        <p class="ok" id="fOk" role="status" hidden>{t('f_ok')}</p>
         <button class="btn primary" type="submit" data-i18n="f_send">{ar('f_send')}</button>
         {t('f_note', 'p', 'note')}
-      </form>
-    </div>
-  </section>
+      </form>"""
+
+# ---------- المساعدة ----------
+def help_page():
+    chips = f'<button class="on" type="button" data-f="all" aria-pressed="true" data-i18n="all">{ar("all")}</button><button type="button" data-f="gen" aria-pressed="false" data-i18n="help_gen">{ar("help_gen")}</button>' + ''.join(
+        f'<button type="button" data-f="{a["id"]}" aria-pressed="false" style="--c:{a["color"]}"><img src="/assets/{a["id"]}/icon.webp" alt="" width="22" height="22"><span data-i18n="{a["id"]}_nm">{a["ar"]}</span></button>' for a in APPS)
+    groups = f'<section class="hg" data-g="gen"><h2 class="hgh"><span data-i18n="help_gen">{ar("help_gen")}</span></h2><div class="qa">{faq_list([(f"g{n}q", f"g{n}a") for n in range(6)])}</div></section>'
+    steps = lambda os_: ''.join(f'<li>{t(f"{os_}{n}t", "b", raw=True)}{t(f"{os_}{n}d")}</li>' for n in (1, 2, 3))
+    groups += (f'<section class="hg" data-g="gen"><h2 class="hgh"><span data-i18n="help_inst">{ar("help_inst")}</span></h2>'
+               f'<div class="seg" role="group"><button class="on" type="button" data-os="ios" aria-pressed="true" data-i18n="ios">{ar("ios")}</button><button type="button" data-os="and" aria-pressed="false" data-i18n="android">{ar("android")}</button></div>'
+               f'<ol class="steps" data-os="ios">{steps("ios")}</ol><ol class="steps" data-os="and" hidden>{steps("and")}</ol></section>')
+    for a in APPS:
+        i = a['id']
+        groups += f'<section class="hg" data-g="{i}" style="--c:{a["color"]}"><h2 class="hgh"><a href="/{i}/">{icon(a, 40)}{nm(a)}</a></h2><div class="qa">{faq_list([(f"{i}_q{n}", f"{i}_a{n}") for n in range(len(a["faq"]))])}</div></section>'
+    opts = ''.join(f'<option value="{a["id"]}" data-i18n="{a["id"]}_nm">{a["ar"]}</option>' for a in APPS)
+    body = f"""{nav()}
+<main id="main" class="doc helpp">
+  <section class="dhead"><div class="wrap narrow">{t('help_h1', 'h1')}{t('help_lead', 'p')}
+    <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input type="search" id="hq" data-ph="help_ph" placeholder="{ar('help_ph')}" aria-label="{ar('help_ph')}" data-i18n-aria="help_ph"></label>
+    <div class="chips hchips" id="hchips" role="group">{chips}</div>
+  </div></section>
+  <div class="wrap narrow dbody">
+    {groups}
+    <p class="hnone" id="hnone" hidden>{t('help_none')}</p>
+    <section class="hask" id="contact"><div>{t('help_ask_h', 'h2')}{t('help_ask_p', 'p')}</div>{contact_form(opts)}</section>
+  </div>
 </main>
-'''
-    return head('/', 'title_home', 'desc_home', 'og-image', ld) + body + footer()
+"""
+    return head('/help/', 'title_help', 'desc_help') + body + footer()
 
 # ---------- صفحة التطبيق ----------
 def app_page(a):
@@ -271,10 +344,12 @@ def app_page(a):
         {t(i + '_tag', 'p', 'atag')}
         {t(i + '_lead', 'p', 'lead')}
         <div class="cta"><a class="btn primary" href="https://{i}.wamdarc.com/" data-i18n="{i}_open">{ar(i + '_open')}</a><a class="btn ghost" href="/#install" data-i18n="how_install">{ar('how_install')}</a></div>
+        {stores(a, web=False) if a['id'] in STORES else ''}
+        <p class="anum" data-app="{i}" hidden></p>
         {tags(a)}
       </div>
       <div class="ahero-art">
-        <svg class="ribbon" viewBox="0 0 600 600" preserveAspectRatio="none" aria-hidden="true"><path d="M-40 640 C 60 120, 540 120, 640 640"/></svg>
+        <svg class="ribbon" viewBox="0 0 600 600" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#4B23C8"/><stop offset=".55" stop-color="#9B52D8"/><stop offset="1" stop-color="#FF8A2A"/></linearGradient></defs><path class="glow" d="M-40 640 C 60 120, 540 120, 640 640"/><path class="line" d="M-40 640 C 60 120, 540 120, 640 640"/></svg>
         {phone(0)}
         <figure class="qr"><img src="/assets/qr/{i}.svg" alt="" width="104" height="104" loading="lazy">{t('scan', 'figcaption')}</figure>
       </div>
@@ -452,7 +527,7 @@ def simple(path, title_k, h_k, p_k, show_apps=False):
     return head(path, title_k, p_k, extra=extra) + body + footer()
 
 def sitemap():
-    urls = ['/'] + [f'/{a["id"]}/' for a in APPS] + ['/identity/', '/updates/', '/privacy/']
+    urls = ['/'] + [f'/{a["id"]}/' for a in APPS] + ['/help/', '/identity/', '/updates/', '/privacy/']
     rows = ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{LASTMOD}</lastmod><xhtml:link rel="alternate" hreflang="ar" href="{SITE}{u}"/><xhtml:link rel="alternate" hreflang="en" href="{SITE}{u}?lang=en"/></url>\n' for u in urls)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n{rows}</urlset>\n'
 
@@ -464,6 +539,7 @@ def write(rel, s):
 if __name__ == '__main__':
     write('index.html', home())
     for a in APPS: write(f'{a["id"]}/index.html', app_page(a))
+    write('help/index.html', help_page())
     write('identity/index.html', identity())
     write('updates/index.html', news())
     write('privacy/index.html', privacy())

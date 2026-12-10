@@ -26,12 +26,11 @@
     $$('[data-i18n-aria]').forEach(function (el) { var v = d[el.getAttribute('data-i18n-aria')]; if (v != null) el.setAttribute('aria-label', v); });
     var lb = $('#langBtn'); if (lb) lb.lang = lang === 'ar' ? 'en' : 'ar';
     var q = $('#qText'); if (q) q.textContent = fmt(d.f_q, { a: qa, b: qb });
-    var sub = $('#fSubject'); if (sub) sub.value = d.subject;
-    var nx = $('#fNext'); if (nx) nx.value = 'https://wamdarc.com/thanks.html' + (lang === 'en' ? '?lang=en' : '');
     var er = $('#fErr'); if (er) er.textContent = '';
     themeLabel();
     store('lang', lang);
     if (window.__place) window.__place();
+    if (window.__pub) window.__pub();
   }
 
   /* ---------- المظهر: نهار (افتراضي) / ليل ---------- */
@@ -43,7 +42,7 @@
   }
   function setTheme(m) {
     html.dataset.d = m === 'night' ? 'night' : 'day';
-    var tc = $('#tc'); if (tc) tc.content = m === 'night' ? '#17104A' : '#F6F5FC';
+    var tc = $('#tc'); if (tc) tc.content = m === 'night' ? '#16131D' : '#F7F3EA';
     store('wa-theme', html.dataset.d);
     themeLabel();
     if (window.__place) window.__place(true);
@@ -82,22 +81,86 @@
   if (/android/i.test(ua)) { var ab = $('.seg button[data-os=and]'); if (ab) ab.click(); }
 
   /* ---------- «أرسل فكرتك» يختار الموضوع ---------- */
-  $$('[data-topic]').forEach(function (a) { a.addEventListener('click', function () { var s = $('#fTopic'); if (s) s.value = 'Idea'; }); });
+  $$('[data-topic]').forEach(function (a) { a.addEventListener('click', function () { var s = $('#fTopic'); if (s) s.value = 'idea'; }); });
 
-  /* ---------- نموذج التواصل ---------- */
+  /* ---------- نموذج التواصل: يوصل مباشرة لصندوق الرسائل في لوحة الإدارة ---------- */
+  var API = 'https://push-wamdarc.bsshfi.workers.dev';
   var form = $('#contactForm');
   if (form) form.addEventListener('submit', function (e) {
-    var err = $('#fErr');
-    if (!form.checkValidity()) { e.preventDefault(); err.textContent = T[lang].err_form; form.reportValidity(); return; }
+    e.preventDefault();
+    var err = $('#fErr'), ok = $('#fOk'), btn = $('button[type=submit]', form);
+    err.textContent = '';
+    if (!form.checkValidity()) { err.textContent = T[lang].err_form; form.reportValidity(); return; }
     var ans = $('#qAns').value.trim().replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); });
     if (parseInt(ans, 10) !== qa + qb) {
-      e.preventDefault(); err.textContent = T[lang].err_q;
+      err.textContent = T[lang].err_q;
       rnd(); $('#qText').textContent = fmt(T[lang].f_q, { a: qa, b: qb }); $('#qAns').value = ''; $('#qAns').focus();
       return;
     }
-    var tp = $('#fTopic');
-    $('#fSubject').value = T[lang].subject + (tp && tp.value !== 'General' ? ' — ' + tp.value : '');
+    var tp = form.topic.value, apps = ['sahm', 'falaq', 'khuta', 'siraj', 'nabd', 'harf'];
+    var data = { name: form.name.value, email: form.email.value, message: form.message.value, topic: tp, hp: form.hp.value,
+      app: apps.indexOf(tp) >= 0 ? tp : (form.dataset.app || 'site'), lang: lang, src: location.pathname };
+    btn.disabled = true; var old = btn.textContent; btn.textContent = T[lang].f_sending;
+    fetch(API + '/contact', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(data) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (r && r.ok) { form.reset(); ok.hidden = false; ok.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); rnd(); $('#qText').textContent = fmt(T[lang].f_q, { a: qa, b: qb }); }
+        else err.textContent = T[lang][r && r.error === 'rate' ? 'f_rate' : r && r.error === 'email' ? 'err_form' : 'f_fail'];
+      })
+      .catch(function () { err.textContent = T[lang].f_fail; })
+      .then(function () { btn.disabled = false; btn.textContent = old; });
   });
+
+  /* ---------- أرقام حيّة من عدّاد الاستخدام (تظهر فقط إذا وصلت) ---------- */
+  var nf = function (n) { return lang === 'ar' ? Number(n).toLocaleString('ar-SA') : Number(n).toLocaleString('en-US'); };
+  var pubData = null;
+  function showPub() {
+    var p = pubData; if (!p) return;
+    var lab = $('#liveLabel');
+    if (lab && p.devices >= 1) {
+      $('#liveOn').textContent = nf(p.online);
+      $('#liveTot').textContent = fmt(T[lang].live_tot, { n: p.devices });
+      var d = new Date(p.at); $('#liveAt').textContent = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+      lab.hidden = false;
+    }
+    $$('.anum').forEach(function (el) { var a = p.apps[el.dataset.app]; if (a && a.devices >= 10) { el.textContent = fmt(T[lang].live_app, { n: a.devices }); el.hidden = false; } });
+  }
+  window.__pub = showPub;
+  if ($('#liveLabel') || $('.anum')) {
+    var getPub = function () { fetch(API + '/pub').then(function (r) { return r.json(); }).then(function (p) { pubData = p; showPub(); }).catch(function () {}); };
+    getPub(); setInterval(function () { if (document.visibilityState === 'visible') getPub(); }, 60e3);
+  }
+
+  /* ---------- المساعدة: بحث وفلتر ---------- */
+  var hq = $('#hq'), hch = $('#hchips');
+  if (hq) {
+    var hf = 'all';
+    var norm = function (x) { return String(x).toLowerCase().replace(/[ًٌٍَُِّْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي'); };
+    var filt = function () {
+      var q = norm(hq.value.trim()), words = q.split(/\s+/).filter(Boolean), any = false;
+      $$('.hg').forEach(function (g) {
+        var inG = hf === 'all' || g.dataset.g === hf, shown = 0;
+        $$('details', g).forEach(function (d) {
+          var hit = inG && words.every(function (w) { return norm(d.textContent).indexOf(w) >= 0; });
+          d.hidden = !hit; if (hit) shown++;
+          if (words.length && hit) d.open = true; else if (!words.length) d.open = false;
+        });
+        var hasSteps = $('.steps', g);
+        g.hidden = !inG || (!shown && !(hasSteps && !words.length));
+        if (!g.hidden) any = true;
+      });
+      $('#hnone').hidden = any;
+    };
+    hq.addEventListener('input', filt);
+    hch.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      hf = b.dataset.f;
+      $$('button', hch).forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      filt();
+    });
+    var hp0 = null; try { hp0 = new URLSearchParams(location.search).get('app'); } catch (e) {}
+    if (hp0) { var bb = $('button[data-f="' + hp0 + '"]', hch); if (bb) bb.click(); }
+  }
 
   /* ---------- جديدنا: فلتر حسب التطبيق ---------- */
   var chips = $('#chips');
