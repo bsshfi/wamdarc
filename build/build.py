@@ -5,7 +5,7 @@ import os, json, html
 from content import APPS, S, VOWS, NEWS, MONTHS, DAY, STORES
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = '22'                      # رقم كاش الملفات (?v=)
+V = '23'                      # رقم كاش الملفات (?v=)
 SITE = 'https://wamdarc.com'
 LASTMOD = '2026-12-10'
 A = {a['id']: a for a in APPS}
@@ -142,7 +142,7 @@ def stores(a, web=True):
     return f'<div class="stores">{out}</div>'
 
 def phone_img(i, shot, cls='', eager=False, alt=''):
-    return f'<figure class="ph {cls}"><img src="/assets/{i}/{shot}.webp" alt="{esc(alt)}" width="600" height="1298" loading="{"eager" if eager else "lazy"}" decoding="async"></figure>'
+    return f'<figure class="ph {cls}"><img src="/assets/{i}/{shot}.webp?v={V}" alt="{esc(alt)}" width="600" height="1298" loading="{"eager" if eager else "lazy"}" decoding="async"></figure>'
 
 # ---------- الرئيسية ----------
 def home():
@@ -160,7 +160,7 @@ def home():
             {stores(a)}
             <a class="more" href="/{i}/"><span data-i18n="details">{ar('details')}</span></a>
           </div>
-          <a class="app-shot" href="/{i}/" tabindex="-1" aria-hidden="true"><img src="/assets/{i}/{a['shots'][0][0]}.webp" alt="" width="600" height="1298" loading="lazy" decoding="async"></a>
+          <a class="app-shot" href="/{i}/" tabindex="-1" aria-hidden="true"><img src="/assets/{i}/{a['shots'][0][0]}.webp?v={V}" alt="" width="600" height="1298" loading="lazy" decoding="async"></a>
         </article>"""
     A_ = {a['id']: a for a in APPS}
     day = ''
@@ -170,7 +170,7 @@ def home():
         <li class="slot" style="--c:{a['color']}">
           {t(f'day_{app}_t', 'time', 'mono')}
           <div class="slot-txt">{t(f'day_{app}_h', 'small')}<a href="/{app}/" class="slot-app">{icon(a, 34)}{nm(a, 'b')}</a>{t(f'day_{app}_d', 'p')}</div>
-          <div class="slot-ph"><img src="/assets/{app}/{shot}.webp" alt="" width="600" height="1298" loading="lazy" decoding="async"></div>
+          <div class="slot-ph"><img src="/assets/{app}/{shot}.webp?v={V}" alt="" width="600" height="1298" loading="lazy" decoding="async"></div>
         </li>"""
     vows = ''.join(f'<li><svg viewBox="0 0 24 24" aria-hidden="true">{p}</svg>{t(k + "t", "b")}{t(k + "d")}</li>' for k, p in VOWS)
     steps = lambda os_: ''.join(f'<li>{t(f"{os_}{n}t", "b", raw=True)}{t(f"{os_}{n}d")}</li>' for n in (1, 2, 3))
@@ -326,7 +326,7 @@ def app_page(a):
     feats = ''.join(f'<li><span class="fi" aria-hidden="true">{e}</span><div>{t(f"{i}_f{n}t", "b")}{t(f"{i}_f{n}d")}</div></li>' for n, (e, *_r) in enumerate(a['feats']))
     sh = a['shots']
     def phone(n, cls=''):
-        return f'<figure class="shot{cls}"><div class="phone"><img src="/assets/{i}/{sh[n][0]}.webp" alt="{esc(sh[n][1])}" width="600" height="1298" loading="{"eager" if n == 0 else "lazy"}"></div>{t(f"{i}_c{n}", "figcaption") if n else ""}</figure>'
+        return f'<figure class="shot{cls}"><div class="phone"><img src="/assets/{i}/{sh[n][0]}.webp?v={V}" alt="{esc(sh[n][1])}" width="600" height="1298" loading="{"eager" if n == 0 else "lazy"}"></div>{t(f"{i}_c{n}", "figcaption") if n else ""}</figure>'
     others = ''.join(f'<a href="/{o["id"]}/" style="--c:{o["color"]}">{icon(o, 56)}<span class="ot">{nm(o)}{t(o["id"] + "_tag", "small")}</span></a>' for o in APPS if o['id'] != i)
     badge = f'<em data-i18n="new">{ar("new")}</em>' if a.get('new') else ''
     ld = {"@context": "https://schema.org", "@type": "WebApplication", "name": f"{a['ar']} | {a['en']}", "alternateName": [a['name_en'], a['ar']],
