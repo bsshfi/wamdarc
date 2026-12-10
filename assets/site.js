@@ -112,7 +112,8 @@
   });
 
   /* ---------- أرقام حيّة من عدّاد الاستخدام (تظهر فقط إذا وصلت) ---------- */
-  var nf = function (n) { return lang === 'ar' ? Number(n).toLocaleString('ar-SA') : Number(n).toLocaleString('en-US'); };
+  var nf = function (n) { return Number(n).toLocaleString('en-US'); };   // الأرقام بالإنجليزي دائمًا
+  var fill = function (s, n) { return String(s).replace('{n}', nf(n)); };
   var pubData = null;
   function showPub() {
     var p = pubData; if (!p) return;
@@ -123,11 +124,11 @@
       $('#liveOn').textContent = nf(on ? p.online : (p.active30 || p.devices));
       $('#liveL').textContent = on ? d.live_l : d.live_l30;
       $('#liveD').textContent = on ? d.live_d : d.live_d30;
-      $('#liveTot').textContent = fmt(d.live_tot, { n: p.devices });
+      $('#liveTot').textContent = fill(d.live_tot, p.devices);
       var dt = new Date(p.at); $('#liveAt').textContent = ('0' + dt.getHours()).slice(-2) + ':' + ('0' + dt.getMinutes()).slice(-2);
       lab.hidden = false;
     }
-    $$('.anum').forEach(function (el) { var a = p.apps[el.dataset.app]; if (a && a.devices >= 10) { el.textContent = fmt(T[lang].live_app, { n: a.devices }); el.hidden = false; } });
+    $$('.anum').forEach(function (el) { var a = p.apps[el.dataset.app]; if (a && a.devices >= 10) { el.textContent = fill(T[lang].live_app, a.devices); el.hidden = false; } });
   }
   window.__pub = showPub;
   if ($('#liveLabel') || $('.anum')) {
