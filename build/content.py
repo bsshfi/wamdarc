@@ -439,7 +439,7 @@ S.update({
            'Six Arabic apps for prayer, the desert, travel, bedtime stories and family games. Open them straight from your phone, with no account and no ads.'),
   'cta_apps': ('اكتشف التطبيقات', 'Explore the apps'), 'cta_day': ('شوف يومك معنا', 'See your day with us'),
   'store': ('مجانية بالكامل. أضفها لشاشتك من المتصفح، أو حمّلها من المتجر.', 'Completely free. Add them to your home screen from the browser, or get them from the store.'),
-  'live_l': ('الآن', 'Right now'), 'live_d': ('جهاز يستخدم تطبيقاتنا', 'devices using our apps'),
+  'live_l': ('الآن', 'Right now'), 'live_l30': ('آخر ٣٠ يوم', 'Last 30 days'), 'live_d30': ('جهاز استخدم تطبيقاتنا', 'devices used our apps'), 'live_on': ('{n} متصل الآن', '{n} online now'), 'live_d': ('جهاز يستخدم تطبيقاتنا', 'devices using our apps'),
   'live_tot': ('{n} جهاز جرّبها', 'tried on {n} devices'),
   'live_app': ('{n} جهاز', '{n} devices'),
   'day_h2': ('يومك مع ومض آرك', 'Your day with WAMD ARC'),

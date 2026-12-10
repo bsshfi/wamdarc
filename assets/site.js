@@ -118,9 +118,13 @@
     var p = pubData; if (!p) return;
     var lab = $('#liveLabel');
     if (lab && p.devices >= 1) {
-      $('#liveOn').textContent = nf(p.online);
-      $('#liveTot').textContent = fmt(T[lang].live_tot, { n: p.devices });
-      var d = new Date(p.at); $('#liveAt').textContent = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+      // إذا فيه متصلين الآن نعرضهم، وإلا نعرض من استخدمها آخر ٣٠ يوم (صفر وحده ما يعطي صورة صحيحة)
+      var on = p.online > 0, d = T[lang];
+      $('#liveOn').textContent = nf(on ? p.online : (p.active30 || p.devices));
+      $('#liveL').textContent = on ? d.live_l : d.live_l30;
+      $('#liveD').textContent = on ? d.live_d : d.live_d30;
+      $('#liveTot').textContent = fmt(d.live_tot, { n: p.devices });
+      var dt = new Date(p.at); $('#liveAt').textContent = ('0' + dt.getHours()).slice(-2) + ':' + ('0' + dt.getMinutes()).slice(-2);
       lab.hidden = false;
     }
     $$('.anum').forEach(function (el) { var a = p.apps[el.dataset.app]; if (a && a.devices >= 10) { el.textContent = fmt(T[lang].live_app, { n: a.devices }); el.hidden = false; } });
