@@ -5,7 +5,7 @@ import os, json, html
 from content import APPS, S, VOWS, NEWS, MONTHS, DAY, STORES
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = '28'                      # رقم كاش الملفات (?v=)
+V = '29'                      # رقم كاش الملفات (?v=)
 SITE = 'https://wamdarc.com'
 LASTMOD = '2026-12-10'
 A = {a['id']: a for a in APPS}
@@ -209,7 +209,6 @@ def home():
         <div class="label" id="liveLabel" hidden>
           <div class="lh"><span id="liveL">{ar('live_l')}</span><span class="mono" id="liveAt"></span></div>
           <div class="lnum"><b class="mono" id="liveOn">0</b><span id="liveD">{ar('live_d')}</span></div>
-          <div class="stamp mono" id="liveTot"></div>
         </div>
       </div>
     </div>
